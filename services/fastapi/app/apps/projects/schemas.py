@@ -5,6 +5,7 @@ from pydantic import BaseModel
 from app.apps.schemas import (
     CategoryResponse,
     GeoResponse,
+    StageResponse,
     UserResponse,
 )
 
@@ -23,6 +24,7 @@ class ProjectResponse(BaseModel):
     is_active: bool
     category_id: int
     geo_id: int
+    stage_id: int
     user_id: int
     created_at: datetime
     slug: str | None = None
@@ -32,6 +34,7 @@ class ProjectResponseWithRelations(BaseModel):
     project: ProjectResponse
     user: UserResponse
     geo: GeoResponse
+    stage: StageResponse
     category: CategoryResponse
     comments_count: int | None = None
     user_skills: list[str] | None = None

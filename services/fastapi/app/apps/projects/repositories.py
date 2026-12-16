@@ -125,6 +125,7 @@ class ProjectRepository:
                 models.Project,
                 models.User,
                 models.Geo,
+                models.Stage,
                 models.Category,
                 func.coalesce(comments_subq.c.cnt, 0).label("comments_count"),
                 func.coalesce(user_skills_subq.c.user_skills, []).label("user_skills"),
@@ -134,6 +135,7 @@ class ProjectRepository:
             )
             .join(models.User, models.Project.user_id == models.User.id)
             .join(models.Geo, models.Project.geo_id == models.Geo.id)
+            .join(models.Stage, models.Project.stage_id == models.Geo.id)
             .join(models.Category, models.Project.category_id == models.Category.id)
             .outerjoin(comments_subq, models.Project.id == comments_subq.c.project_id)
             .outerjoin(user_skills_subq, models.User.id == user_skills_subq.c.user_id)

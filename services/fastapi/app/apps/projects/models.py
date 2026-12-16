@@ -10,7 +10,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.core.settings import Base
 
 if TYPE_CHECKING:
-    from app.apps.models import Category, Geo, ProjectSkill, User
+    from app.apps.models import Category, Geo, ProjectSkill, Stage, User
 
 
 class ProjectTeam(Base):
@@ -36,6 +36,9 @@ class Project(Base):
         Integer, ForeignKey("categories.id"), nullable=False
     )
     geo_id: Mapped[int] = mapped_column(Integer, ForeignKey("geos.id"), nullable=False)
+    stage_id: Mapped[int] = mapped_column(
+        Integer, ForeignKey("stages.id"), nullable=True
+    )
     user_id: Mapped[int] = mapped_column(
         Integer, ForeignKey("users.id"), nullable=False
     )
@@ -45,13 +48,11 @@ class Project(Base):
     )
 
     skills: Mapped[list[ProjectSkill]] = relationship(back_populates="project")
-    # skills = association_proxy("project_skills", "skill")
     teams: Mapped[list[ProjectTeam]] = relationship(back_populates="project")
-
-    # Связи
     user: Mapped[User] = relationship("User", backref="projects")
     category: Mapped[Category] = relationship("Category", backref="projects")
     geo: Mapped[Geo] = relationship("Geo", backref="projects")
+    stage: Mapped[Stage] = relationship("Stage", backref="projects")
 
 
 # TODO Подумать как сделать slug уникальным

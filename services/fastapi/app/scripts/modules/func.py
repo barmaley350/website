@@ -11,6 +11,7 @@ from app.apps.models import (
     ProjectSkill,
     ProjectTeam,
     Skill,
+    Stage,
     User,
     UserSkill,
 )
@@ -54,6 +55,23 @@ async def create_geos(session: AsyncSession, fake: Faker) -> list[Geo]:
     session.add_all(geos)
     await session.commit()
     return geos
+
+
+async def create_stages(session: AsyncSession, fake: Faker) -> list[Stage]:
+    stages_data = [
+        {"name": "Идея и исследование", "description": ""},
+        {"name": "Pre-seed", "description": ""},
+        {"name": "Seed", "description": ""},
+        {"name": "Series A", "description": ""},
+        {"name": "Series B", "description": ""},
+    ]
+    stages = [
+        Stage(name=item["name"], description=item["description"])
+        for item in stages_data
+    ]
+    session.add_all(stages)
+    await session.commit()
+    return stages
 
 
 async def create_users(
@@ -100,6 +118,7 @@ async def create_projects(
     categories: list[Category],
     geos: list[Geo],
     users: list[User],
+    stages: list[Stage],
 ) -> list[Project]:
     pass
     projects = []
@@ -111,6 +130,7 @@ async def create_projects(
             is_active=True,
             category_id=categories[random.randint(0, len(categories) - 1)].id,
             geo_id=geos[random.randint(0, len(geos) - 1)].id,
+            stage_id=stages[random.randint(0, len(geos) - 1)].id,
             user_id=users[random.randint(0, len(users) - 1)].id,
             created_at=date,
         )

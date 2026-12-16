@@ -46,7 +46,11 @@ function getRandomImage() {
             </div>
             <div class="p-3 rounded-b-sm">
                 <div class="flex flex-row justify-between text-sm gap-x-3">
-                    <div class="flex flex-row items-center">
+                    <div class="flex flex-row items-center gap-1">
+                        <div class="font-bold text-gray-400">Стадия </div>
+                        <LayoutBadgesParams class="flex flex-row items-center gap-1 text-sm p-1">
+                            {{ item.stage.name }}
+                        </LayoutBadgesParams>
                         <div class="font-bold text-gray-400">Стек</div>
                         <LayoutBadgesParams v-for="skill in item.project_skills" :key="JSON.stringify(skill)"
                             class="flex flex-row items-center gap-1 text-sm p-1">

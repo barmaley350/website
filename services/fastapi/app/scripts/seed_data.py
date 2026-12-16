@@ -65,10 +65,11 @@ async def async_seed(
         categories = await func.create_categories(session, fake)
         skills = await func.create_skills(session, fake)
         geos = await func.create_geos(session, fake)
+        stages = await func.create_stages(session, fake)
         users = await func.create_users(session, fake, count_users)
         users_skills = await func.create_user_skills(session, users, skills)
         projects = await func.create_projects(
-            session, fake, count_projects, categories, geos, users
+            session, fake, count_projects, categories, geos, users, stages
         )
         projects_skills = await func.create_project_skills(session, projects, skills)
         projects_teams = await func.create_project_teams(session, projects, users)
