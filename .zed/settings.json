@@ -1,0 +1,11 @@
+{
+  "lsp": {
+    "basedpyright": {
+      "settings": {
+        "python": {
+          "pythonPath": "services/fastapi/.venv/bin/python",
+        },
+      },
+    },
+  },
+}
