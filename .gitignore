@@ -9,7 +9,9 @@ wheels/
 # Virtual environments
 .venv
 .vscode
-
+.agents
+.aws
+.codex
 .env
 commands.txt
 .ruff_cache
