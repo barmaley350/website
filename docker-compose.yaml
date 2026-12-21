@@ -1,23 +1,22 @@
-name: ${PROJECT_NAME:-fastapi_prg}
+name: ${PROJECT_NAME:?PROJECT_NAME is required}
 
 volumes:
-  db-postgresql-data-volume:
-    name: ${POSTGRESQL_DB_VOLUME_NAME:-db-volume}
+  db-volume:
+    name: ${PROJECT_NAME}-db-volume
   static-files-volume:
-    name: ${STATIC_VOLUME_NAME:-static-volume}
+    name: ${PROJECT_NAME}-static-volume
   smtp4dev-volume:
-    name: ${SMTP4DEV_VOLUME_NAME:-smtp4dev-volume}
+    name: ${PROJECT_NAME}-smtp4dev-volume
 
 networks:
   internal-net:
+    name: ${PROJECT_NAME}-internal
 
 services:
-  # ----------------------------------------------------------------------------
   # nginx proxy server
-  # ----------------------------------------------------------------------------
   service.nginx:
     build:
-      context: .
+      context: ./services/nginx
       dockerfile: ./services/nginx/Dockerfile
     ports:
       - ${NGINX_PORT:-1338}:80 # <--- В .env файле измените NGINX_PORT на любой другой свободный порт. Например, 1340
@@ -30,9 +29,7 @@ services:
     networks:
       - internal-net
 
-  # ----------------------------------------------------------------------------
   # nuxt frontend
-  # ----------------------------------------------------------------------------
   service.frontend:
     build:
       context: .
@@ -40,18 +37,16 @@ services:
     command: "npm run dev"
     volumes:
       - ./services/nuxtjs:/app
-    env_file:
-      - .env
+    # env_file:
+    #   - .env
     restart: unless-stopped
     networks:
       - internal-net
-    dns:
-      - 8.8.8.8 # Основной DNS от Google
-      - 8.8.4.4 # Резервный DNS от Google
+    # dns:
+    #   - 8.8.8.8 # Основной DNS от Google
+    #   - 8.8.4.4 # Резервный DNS от Google
 
-  # ----------------------------------------------------------------------------
   # fastapi backend
-  # ----------------------------------------------------------------------------
   service.backend:
     build:
       context: .
@@ -63,30 +58,41 @@ services:
     env_file:
       - .env
     depends_on:
-      - service.db_postgres
+      service.db_postgres:
+        condition: service_healthy
+
     restart: unless-stopped
     networks:
       - internal-net
     command: uv run uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
 
-  # ----------------------------------------------------------------------------
-  # database
-  # ----------------------------------------------------------------------------
+  # Postgresql database
   service.db_postgres:
-    image: postgres
+    image: postgres:18
     ports:
       - 5432:5432
     volumes:
-      - db-postgresql-data-volume:/var/lib/postgresql/18/docker
-    env_file:
-      - .env
+      - db-volume:/var/lib/postgresql
+    # env_file:
+    #   - .env
+    environment:
+      POSTGRES_USER: ${POSTGRES_DB_USER:?POSTGRES_DB_USER is required}
+      POSTGRES_PASSWORD: ${POSTGRES_DB_PASSWORD:?POSTGRES_DB_PASSWORD is required}
+      POSTGRES_DB: ${POSTGRES_DB_NAME:?POSTGRES_DB_NAME is required}
     restart: unless-stopped
     networks:
       - internal-net
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U ${POSTGRES_DB_USER} -d ${POSTGRES_DB_NAME}",
+        ]
+      interval: 5s
+      timeout: 3s
+      retries: 5
 
-  # ----------------------------------------------------------------------------
   # adminer
-  # ----------------------------------------------------------------------------
   service.adminer:
     image: adminer
     depends_on:
@@ -99,9 +105,7 @@ services:
     networks:
       - internal-net
 
-  # ----------------------------------------------------------------------------
-  # database
-  # ----------------------------------------------------------------------------
+  # smtp4dev
   service.smtp4dev:
     image: rnwood/smtp4dev:prerelease
     expose:
