@@ -21,7 +21,7 @@ ENV UV_PROJECT_ENVIRONMENT=/venv
 RUN apt-get update && apt-get install -y --no-install-recommends bash
 
 # Обновление pip и установка uv
-RUN pip install --upgrade pip --no-cache-dir
+# RUN pip install --upgrade pip --no-cache-dir
 RUN pip install uv --no-cache-dir
 
 
@@ -33,11 +33,11 @@ WORKDIR ${APP_ROOT}
 
 # COPY ./services/fastapi/Pipfile ${APP_ROOT}
 # COPY ./services/fastapi/Pipfile.lock ${APP_ROOT}
-COPY ./services/fastapi/pyproject.toml ${APP_ROOT}
-COPY ./services/fastapi/uv.lock ${APP_ROOT}
+COPY pyproject.toml ${APP_ROOT}
+COPY uv.lock ${APP_ROOT}
 
-RUN uv sync --dev
-RUN uv cache clean
+RUN uv sync --locked --dev
+# RUN uv cache clean
 
 
 # Итоговый образ

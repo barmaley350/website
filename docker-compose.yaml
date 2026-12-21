@@ -7,6 +7,10 @@ volumes:
     name: ${PROJECT_NAME}-static-volume
   smtp4dev-volume:
     name: ${PROJECT_NAME}-smtp4dev-volume
+  frontend-node-modules:
+    name: ${PROJECT_NAME}-frontend-node-modules
+  # backend-venv:
+  #   name: ${PROJECT_NAME}-backend-venv
 
 networks:
   internal-net:
@@ -17,7 +21,7 @@ services:
   service.nginx:
     build:
       context: ./services/nginx
-      dockerfile: ./services/nginx/Dockerfile
+      dockerfile: Dockerfile
     ports:
       - ${NGINX_PORT:-1338}:80 # <--- В .env файле измените NGINX_PORT на любой другой свободный порт. Например, 1340
     # depends_on:
@@ -32,11 +36,12 @@ services:
   # nuxt frontend
   service.frontend:
     build:
-      context: .
-      dockerfile: ./services/nuxtjs/Dockerfile
+      context: ./services/nuxtjs
+      dockerfile: Dockerfile
     command: "npm run dev"
     volumes:
       - ./services/nuxtjs:/app
+      - frontend-node-modules:/app/node_modules
     # env_file:
     #   - .env
     restart: unless-stopped
@@ -49,12 +54,13 @@ services:
   # fastapi backend
   service.backend:
     build:
-      context: .
-      dockerfile: ./services/fastapi/Dockerfile
+      context: ./services/fastapi
+      dockerfile: Dockerfile
     expose:
       - 8000
     volumes:
       - ./services/fastapi:/app
+      # - backend-venv:/app/.venv
     env_file:
       - .env
     depends_on:
