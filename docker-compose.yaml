@@ -1,3 +1,5 @@
+name: ${PROJECT_NAME:-fastapi_prg}
+
 volumes:
   db-postgresql-data-volume:
     name: ${POSTGRESQL_DB_VOLUME_NAME:-db-volume}
@@ -18,7 +20,7 @@ services:
       context: .
       dockerfile: ./services/nginx/Dockerfile
     ports:
-      - ${NGINX_PORT}:80 # <--- В .env файле измените NGINX_PORT на любой другой свободный порт. Например, 1340
+      - ${NGINX_PORT:-1338}:80 # <--- В .env файле измените NGINX_PORT на любой другой свободный порт. Например, 1340
     # depends_on:
     #   - service.frontend
     #   - service.jupyter
@@ -44,8 +46,8 @@ services:
     networks:
       - internal-net
     dns:
-      - 8.8.8.8   # Основной DNS от Google
-      - 8.8.4.4   # Резервный DNS от Google      
+      - 8.8.8.8 # Основной DNS от Google
+      - 8.8.4.4 # Резервный DNS от Google
 
   # ----------------------------------------------------------------------------
   # fastapi backend
@@ -92,7 +94,7 @@ services:
     expose:
       - 8080
     environment:
-      ADMINER_DEFAULT_SERVER:  service.db_postgres
+      ADMINER_DEFAULT_SERVER: service.db_postgres
     restart: unless-stopped
     networks:
       - internal-net
@@ -112,4 +114,4 @@ services:
       - smtp4dev-volume:/smtp4dev
     restart: unless-stopped
     networks:
-      - internal-net      
+      - internal-net
