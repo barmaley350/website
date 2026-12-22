@@ -23,3 +23,6 @@ docker-ps:
 	$(COMPOSE_CMD) ps
 
 # end коммманды для docker
+
+run:
+	@bash ./scripts/run.sh
