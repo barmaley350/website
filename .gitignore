@@ -17,3 +17,5 @@ commands.txt
 .ruff_cache
 
 .gigacode
+run2.sh
+run3.sh
