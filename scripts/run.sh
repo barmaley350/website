@@ -4,15 +4,21 @@ source .env
 BACKEND_DIR="./services/fastapi"
 DOCKER_BACKEND_CONTAINER="$PROJECT_NAME-service.backend-1"
 PROJECT_ROOT_DIR=$(pwd)
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+RED='\033[0;31m'; GREEN='\033[0;32m'; BLUE='\033[0;34m'; NC='\033[0m'
 
-GREEN='\033[0;32m'; BLUE='\033[0;34m'; NC='\033[0m'
+source "$SCRIPT_DIR/commands/ruff.sh"
+source "$SCRIPT_DIR/commands/git.sh"
 
+MENU_ORDER=(r1 r2 r3 g1 g2 g3)
 # Что показываем в меню
 declare -A MENU=(
-  [1]="ruff check --statistics"
-  [2]="ruff check"
-  [3]="ruff check --fix"
-  [4]="git push github / gitlab"
+  [r1]="ruff check --statistics"
+  [r2]="ruff check"
+  [r3]="ruff check --fix"
+  [g1]="git push github"
+  [g2]="git push gitlab"
+  [g3]="git push github / gitlab"
   [5]="Gen docker-compose.yaml (compose-viz)"
   [6]="Make migrations (alembic revision --autogenerate)"
   [7]="Apply migrations (alembic upgrade head)"
@@ -31,10 +37,12 @@ declare -A DESCS=(
 
 # Что выполняем
 declare -A COMMANDS=(
-  [1]="run_ruff_check_statistics"
-  [2]="run_ruff_check"
-  [3]="ruff check --fix"
-  [4]="git push github"
+  [r1]="run_ruff_check_statistics"
+  [r2]="run_ruff_check"
+  [r3]="run_ruff_check_fix"
+  [g1]="git_push_github"
+  [g2]="git_push_gitlab"
+  [g3]="git_push_github_gitlab"
   [5]="docker run --rm -v \$(pwd):/cwd pmsipilot/docker-compose-viz render -m"
   [6]="docker compose exec ${DOCKER_BACKEND_CONTAINER} uv run alembic revision --autogenerate -m"
   [7]="docker compose exec ${DOCKER_BACKEND_CONTAINER} uv run alembic upgrade head"
@@ -56,28 +64,26 @@ continue() {
     if [[ -z "$key" ]]; then
         draw_menu
     else
-        # echo "Выход."
         exit 0
     fi
 }
-run_ruff_check_statistics() {
-    clear
-    cd $PROJECT_ROOT_DIR
-    cd $BACKEND_DIR
-    uv run ruff check --statistics
-    cd $PROJECT_ROOT_DIR
-    continue
-}
 
-run_ruff_check() {
-    clear
-    cd $PROJECT_ROOT_DIR
-    cd $BACKEND_DIR
-    uv run ruff check
-    cd $PROJECT_ROOT_DIR
-    continue
-}
+choose_command() {
+    line
+    while true; do
+        IFS= read -rp "Введите команду (Enter для выхода): " choice
 
+        if [[ -z "$choice" ]]; then
+            exit 0
+        fi
+
+        if [[ -n "${COMMANDS[$choice]:-}" ]]; then
+          "${COMMANDS[$choice]}"     # вызов по имени
+        fi
+
+        echo -e "${RED}Нет такой команды \"${choice}\", попробуйте ещё раз.${NC}"
+    done
+}
 # Печать меню
 draw_menu() {
     clear
@@ -90,19 +96,13 @@ draw_menu() {
     echo "Для запуска введите номер и нажмите Enter"
     line
 
-    for i in $(seq 1 10); do
+    for i in "${MENU_ORDER[@]}"; do
       printf "  ${GREEN}%s${NC} - ${BLUE}%s${NC}\n" "$i" "${MENU[$i]}"
       [[ -n "${DESCS[$i]}" ]] && printf "      %s\n" "${DESCS[$i]}"
     done
 
-    line
-    read -rp "Введите номер: " choice
+    choose_command
 
-    if [[ -n "$choice" && "$choice" =~ ^[0-9]+$ ]] && (( choice < ${#COMMANDS[@]} )); then
-      "${COMMANDS[$choice]}"     # вызов по имени
-    else
-      exit 0
-    fi
 }
 
 draw_menu
