@@ -23,10 +23,17 @@ services:
       context: ./services/nginx
       dockerfile: Dockerfile
     ports:
-      - ${NGINX_PORT:-1338}:80 # <--- В .env файле измените NGINX_PORT на любой другой свободный порт. Например, 1340
-    # depends_on:
-    #   - service.frontend
-    #   - service.jupyter
+      - ${NGINX_PORT:-1338}:80
+    depends_on:
+      service.frontend:
+        condition: service_started
+      service.backend:
+        condition: service_started
+      service.smtp4dev:
+        condition: service_started
+      service.adminer:
+        condition: service_started
+
     volumes:
       - static-files-volume:/usr/share/nginx/html/static
     restart: unless-stopped
