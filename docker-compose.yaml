@@ -26,9 +26,9 @@ services:
       - ${NGINX_PORT:-1338}:80
     depends_on:
       service.frontend:
-        condition: service_started
+        condition: service_healthy
       service.backend:
-        condition: service_started
+        condition: service_healthy
       service.smtp4dev:
         condition: service_started
       service.adminer:
@@ -49,14 +49,21 @@ services:
     volumes:
       - ./services/nuxtjs:/app
       - frontend-node-modules:/app/node_modules
-    # env_file:
-    #   - .env
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/').then(r => process.exit(r.status < 500 ? 0 : 1)).catch(() => process.exit(1))",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
     restart: unless-stopped
     networks:
       - internal-net
-    # dns:
-    #   - 8.8.8.8 # Основной DNS от Google
-    #   - 8.8.4.4 # Резервный DNS от Google
 
   # fastapi backend
   service.backend:
@@ -67,7 +74,14 @@ services:
       - 8000
     volumes:
       - ./services/fastapi:/app
-      # - backend-venv:/app/.venv
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - 'python3 -c ''import urllib.request; urllib.request.urlopen("http://127.0.0.1:8000/docs", timeout=3)'''
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
     env_file:
       - .env
     depends_on:
@@ -97,10 +111,7 @@ services:
       - internal-net
     healthcheck:
       test:
-        [
-          "CMD-SHELL",
-          "pg_isready -U ${POSTGRES_DB_USER} -d ${POSTGRES_DB_NAME}",
-        ]
+        ["CMD-SHELL", 'pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
       interval: 5s
       timeout: 3s
       retries: 5
@@ -109,9 +120,8 @@ services:
   service.adminer:
     image: adminer:5
     depends_on:
-      - service.db_postgres
-    expose:
-      - 8080
+      service.db_postgres:
+        condition: service_healthy
     environment:
       ADMINER_DEFAULT_SERVER: service.db_postgres
     restart: unless-stopped
