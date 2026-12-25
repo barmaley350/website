@@ -3,14 +3,17 @@ source .env
 
 BACKEND_DIR="./services/fastapi"
 DOCKER_BACKEND_CONTAINER="$PROJECT_NAME-service.backend-1"
+DOCKER_BACKEND_SERVICE="service.backend"
+
 PROJECT_ROOT_DIR=$(pwd)
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 RED='\033[0;31m'; GREEN='\033[0;32m'; BLUE='\033[0;34m'; NC='\033[0m'
 
 source "$SCRIPT_DIR/commands/ruff.sh"
 source "$SCRIPT_DIR/commands/git.sh"
+source "$SCRIPT_DIR/commands/migrations.sh"
 
-MENU_ORDER=(r1 r2 r3 g1 g2 g3)
+MENU_ORDER=(r1 r2 r3 g1 g2 g3 m1)
 # Что показываем в меню
 declare -A MENU=(
   [r1]="ruff check --statistics"
@@ -20,7 +23,7 @@ declare -A MENU=(
   [g2]="git push gitlab"
   [g3]="git push github / gitlab"
   [5]="Gen docker-compose.yaml (compose-viz)"
-  [6]="Make migrations (alembic revision --autogenerate)"
+  [m1]="Make migrations (alembic revision --autogenerate)"
   [7]="Apply migrations (alembic upgrade head)"
   [8]="uv add"
   [9]="uv remove"
@@ -30,7 +33,7 @@ declare -A MENU=(
 # Описания (необязательные)
 declare -A DESCS=(
   [5]="Генерация визуализации docker-compose.yaml"
-  [6]="Создание миграции. В контейнере ${DOCKER_BACKEND_CONTAINER}"
+  [m1]="Создание миграции. В контейнере ${DOCKER_BACKEND_CONTAINER}"
   [7]="Применение миграции. В контейнере ${DOCKER_BACKEND_CONTAINER}"
   [10]="Выполняется в контейнере ${DOCKER_BACKEND_CONTAINER}"
 )
@@ -43,8 +46,8 @@ declare -A COMMANDS=(
   [g1]="git_push_github"
   [g2]="git_push_gitlab"
   [g3]="git_push_github_gitlab"
+  [m1]="make_migrations"
   [5]="docker run --rm -v \$(pwd):/cwd pmsipilot/docker-compose-viz render -m"
-  [6]="docker compose exec ${DOCKER_BACKEND_CONTAINER} uv run alembic revision --autogenerate -m"
   [7]="docker compose exec ${DOCKER_BACKEND_CONTAINER} uv run alembic upgrade head"
 )
 
