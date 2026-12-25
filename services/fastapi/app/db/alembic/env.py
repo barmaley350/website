@@ -10,7 +10,9 @@ from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import async_engine_from_config
 
 from app.apps import models
-from app.core.settings import Base, settings
+from app.core.settings import Base, get_settings
+
+settings = get_settings()
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
@@ -37,7 +39,7 @@ config = context.config
 # # Переопределяем sqlalchemy.url
 # config.set_main_option("sqlalchemy.url", database_url)
 
-config.set_main_option("sqlalchemy.url", settings.db_settings.db_url)
+config.set_main_option("sqlalchemy.url", settings.database_url.render_as_string())
 
 # Interpret the config file for Python logging.
 # This line sets up loggers basically.
