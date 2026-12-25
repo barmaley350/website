@@ -1,10 +1,10 @@
 from pathlib import Path
 
+from pydantic import computed_field
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from sqlalchemy import URL
 
-BASE_DIR: Path = Path(__file__).resolve().parent.parent.parent.parent.parent.parent
-ENV_PATH: Path | None = BASE_DIR / ".env"
-ENV_FILE: str | None = str(ENV_PATH) if ENV_PATH and ENV_PATH.exists() else None
+ENV_FILE = Path(__file__).resolve().parent.parent.parent / ".env"
 
 
 class MyBaseSettings(BaseSettings):
@@ -14,3 +14,22 @@ class MyBaseSettings(BaseSettings):
         env_file_encoding="utf8",
         extra="ignore",
     )
+
+    db_name: str
+    db_user: str
+    db_password: str
+    db_host: str
+    db_port: int = 5432
+    db_echo: bool = False
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def database_url(self) -> URL:
+        return URL.create(
+            drivername="postgresql+asyncpg",
+            username=self.db_user,
+            password=self.db_password,
+            host=self.db_host,
+            port=self.db_port,
+            database=self.db_name,
+        )

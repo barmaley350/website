@@ -1,15 +1,11 @@
 import asyncio
-import os
 from logging.config import fileConfig
-from pathlib import Path
 
 from alembic import context
-from dotenv import dotenv_values
 from sqlalchemy import pool
 from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import async_engine_from_config
 
-from app.apps import models
 from app.core.settings import Base, get_settings
 
 settings = get_settings()
@@ -39,7 +35,7 @@ config = context.config
 # # Переопределяем sqlalchemy.url
 # config.set_main_option("sqlalchemy.url", database_url)
 
-config.set_main_option("sqlalchemy.url", settings.database_url.render_as_string())
+config.set_main_option("sqlalchemy.url", settings.base_settings.database_url.render_as_string())
 
 # Interpret the config file for Python logging.
 # This line sets up loggers basically.

@@ -20,8 +20,8 @@ class DBDependency:
     def __init__(self) -> None:
         """Initialize the asynchronous database engine and session factory."""
         self._engine = create_async_engine(
-            url=settings.database_url,
-            echo=settings.db_echo,
+            url=settings.base_settings.database_url,
+            echo=settings.base_settings.db_echo,
             pool_pre_ping=True,
         )
         self._session_factory = async_sessionmaker(
