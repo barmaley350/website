@@ -10,6 +10,19 @@ if TYPE_CHECKING:
 
 
 class Comment(Base):
+    """Модель комментария.
+
+    Attributes:
+        id (int): Уникальный идентификатор комментария.
+        content (str): Текстовое содержимое комментария.
+        user_id (int): Идентификатор автора комментария.
+        project_id (int): Идентификатор проекта, к которому относится комментарий.
+        created_at (DateTime): Дата и время создания комментария.
+        object (Project): Проект, к которому относится комментарий.
+        user (User): Автор комментария.
+
+    """
+
     __tablename__ = "comments"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
