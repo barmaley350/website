@@ -9,7 +9,6 @@ from app.core.exception_handlers import register_exception_handlers
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-
     try:
         yield
     finally:
