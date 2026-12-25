@@ -1,0 +1,13 @@
+{
+  "name": "fastapi-backend",
+  "dockerComposeFile": "../docker-compose.yaml",
+  "service": "service.backend",
+  "workspaceFolder": "/app",
+  "shutdownAction": "stopCompose",
+  "overrideCommand": false,
+  "containerEnv": {
+    "VIRTUAL_ENV": "/venv",
+    "UV_PROJECT_ENVIRONMENT": "/venv",
+    "PATH": "/venv/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+  }
+}
