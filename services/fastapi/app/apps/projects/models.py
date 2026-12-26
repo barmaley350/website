@@ -14,6 +14,16 @@ if TYPE_CHECKING:
 
 
 class ProjectTeam(Base):
+    """Модель участника команды проекта.
+
+    Attributes:
+        project_id: Идентификатор проекта.
+        user_id: Идентификатор пользователя.
+        user: Пользователь, являющийся участником команды.
+        project: Проект, в команду которого входит пользователь.
+
+    """
+
     __tablename__ = "projects_teams"
     project_id: Mapped[int] = mapped_column(ForeignKey("projects.id"), primary_key=True)
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), primary_key=True)
