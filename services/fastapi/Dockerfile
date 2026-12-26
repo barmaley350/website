@@ -18,7 +18,7 @@ ENV PYTHONUNBUFFERED=1
 # ENV WORKON_HOME=/venv
 ENV UV_PROJECT_ENVIRONMENT=/venv
 
-RUN apt-get update && apt-get install -y --no-install-recommends bash
+RUN apt-get update && apt-get install -y --no-install-recommends bash graphviz
 
 # Обновление pip и установка uv
 # RUN pip install --upgrade pip --no-cache-dir

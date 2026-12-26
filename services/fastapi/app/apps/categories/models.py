@@ -5,6 +5,15 @@ from app.core.settings import Base
 
 
 class Category(Base):
+    """Категория товаров или услуг.
+
+    Attributes:
+        id: Уникальный идентификатор категории.
+        name: Уникальное название категории.
+        description: Описание категории (необязательно).
+
+    """
+
     __tablename__ = "categories"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
