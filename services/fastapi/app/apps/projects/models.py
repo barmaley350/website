@@ -25,6 +25,29 @@ class ProjectTeam(Base):
 
 # FIX description_full -> False
 class Project(Base):
+    """Модель проекта.
+
+    Attributes:
+        id: Уникальный идентификатор проекта.
+        title: Название проекта.
+        description: Краткое описание проекта.
+        description_full: Полное описание проекта.
+        is_active: Флаг активности проекта.
+        category_id: Идентификатор категории проекта.
+        geo_id: Идентификатор геолокации проекта.
+        stage_id: Идентификатор стадии проекта.
+        user_id: Идентификатор автора проекта.
+        created_at: Дата и время создания проекта.
+        slug: Уникальный URL-совместимый идентификатор проекта.
+        skills: Список навыков, требуемых для проекта.
+        teams: Список участников команды проекта.
+        user: Автор проекта.
+        category: Категория проекта.
+        geo: Геолокация проекта.
+        stage: Стадия проекта.
+
+    """
+
     __tablename__ = "projects"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
