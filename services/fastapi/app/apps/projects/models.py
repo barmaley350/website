@@ -70,7 +70,7 @@ class Project(Base):
     )
     geo_id: Mapped[int] = mapped_column(Integer, ForeignKey("geos.id"), nullable=False)
     stage_id: Mapped[int] = mapped_column(
-        Integer, ForeignKey("stages.id"), nullable=True
+        Integer, ForeignKey("stages.id"), nullable=False
     )
     user_id: Mapped[int] = mapped_column(
         Integer, ForeignKey("users.id"), nullable=False
