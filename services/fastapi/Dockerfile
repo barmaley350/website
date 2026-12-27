@@ -36,8 +36,9 @@ WORKDIR ${APP_ROOT}
 COPY pyproject.toml ${APP_ROOT}
 COPY uv.lock ${APP_ROOT}
 
-RUN uv sync --locked --dev
-# RUN uv cache clean
+ENV UV_LINK_MODE=copy
+RUN --mount=type=cache,target=/root/.cache/uv \
+    uv sync --locked --dev
 
 
 # Итоговый образ
