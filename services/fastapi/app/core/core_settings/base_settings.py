@@ -22,14 +22,22 @@ class MyBaseSettings(BaseSettings):
     db_port: int = 5432
     db_echo: bool = False
 
-    @computed_field  # type: ignore[prop-decorator]
-    @property
-    def database_url(self) -> URL:
+    def _build_url(self, drivername: str) -> URL:
         return URL.create(
-            drivername="postgresql+asyncpg",
+            drivername=drivername,
             username=self.db_user,
             password=self.db_password,
             host=self.db_host,
             port=self.db_port,
             database=self.db_name,
         )
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def database_url(self) -> URL:
+        return self._build_url("postgresql+asyncpg")
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def database_sync_url(self) -> URL:
+        return self._build_url("postgresql+psycopg2")
