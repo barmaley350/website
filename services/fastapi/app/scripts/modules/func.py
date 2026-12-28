@@ -1,3 +1,13 @@
+"""Builders for the demo records used by :mod:`app.scripts.seed_data`.
+
+Every ``create_*`` helper constructs model instances from the given values,
+commits them to the database and returns the persisted objects (except
+:func:`create_projects_comments`, which returns ``None``).
+
+Reference data (categories, skills, geos, stages) is fixed, while users,
+projects and their relations are generated with ``faker`` and ``random``.
+"""
+
 import random
 
 from faker import Faker
@@ -18,10 +28,30 @@ from app.apps.models import (
 
 
 def process(i: int, model: str) -> None:
+    """Print an in-place progress counter for the current model.
+
+    The line is rewritten on every call, so all models share a single line of
+    terminal output while records are being generated.
+
+    Args:
+        i: Number of records created so far.
+        model: Human-readable model name shown in the counter.
+
+    """
     print(f"\rСоздано {model} - {i}", end="")
 
 
 async def create_categories(session: AsyncSession, fake: Faker) -> list[Category]:
+    """Create the predefined project categories.
+
+    Args:
+        session: Session used to persist the records.
+        fake: Faker instance used to generate category descriptions.
+
+    Returns:
+        The persisted categories.
+
+    """
     categories_data = [
         "Коммерческая недвижимость",
         "Земельные участки",
@@ -37,6 +67,15 @@ async def create_categories(session: AsyncSession, fake: Faker) -> list[Category
 
 
 async def create_skills(session: AsyncSession) -> list[Skill]:
+    """Create the predefined skills.
+
+    Args:
+        session: Session used to persist the records.
+
+    Returns:
+        The persisted skills.
+
+    """
     skills_data = ["python3", "sql", "clickhouse", "fastapi"]
     skills = [Skill(name=name) for name in skills_data]
     session.add_all(skills)
@@ -45,6 +84,15 @@ async def create_skills(session: AsyncSession) -> list[Skill]:
 
 
 async def create_geos(session: AsyncSession) -> list[Geo]:
+    """Create the predefined geographic reference records.
+
+    Args:
+        session: Session used to persist the records.
+
+    Returns:
+        The persisted geo records.
+
+    """
     geos_data = [
         "Москва",
         "РФ",
@@ -58,6 +106,15 @@ async def create_geos(session: AsyncSession) -> list[Geo]:
 
 
 async def create_stages(session: AsyncSession) -> list[Stage]:
+    """Create the predefined project funding stages.
+
+    Args:
+        session: Session used to persist the records.
+
+    Returns:
+        The persisted stages.
+
+    """
     stages_data = [
         {"name": "Идея и исследование", "description": ""},
         {"name": "Pre-seed", "description": ""},
@@ -77,6 +134,17 @@ async def create_stages(session: AsyncSession) -> list[Stage]:
 async def create_users(
     session: AsyncSession, fake: Faker, count_users: int
 ) -> list[User]:
+    """Create users with faker-generated credentials.
+
+    Args:
+        session: Session used to persist the records.
+        fake: Faker instance used to generate names, emails and phones.
+        count_users: Number of users to create.
+
+    Returns:
+        The persisted users.
+
+    """
     users = []
     for i in range(count_users):
         user = User(
@@ -97,6 +165,19 @@ async def create_users(
 async def create_user_skills(
     session: AsyncSession, users: list[User], skills: list[Skill]
 ) -> list[UserSkill]:
+    """Attach a random set of skills to every user.
+
+    Each user receives between one and ``len(skills)`` distinct skills.
+
+    Args:
+        session: Session used to persist the records.
+        users: Users to link skills to.
+        skills: Available skills.
+
+    Returns:
+        The persisted user-skill links.
+
+    """
     user_skills_objects = []
     for user in users:
         num_skills = random.randint(1, len(skills))
@@ -120,6 +201,21 @@ async def create_projects(
     users: list[User],
     stages: list[Stage],
 ) -> list[Project]:
+    """Create projects with faker-generated content and random references.
+
+    Args:
+        session: Session used to persist the records.
+        fake: Faker instance used to generate titles, descriptions and dates.
+        count_projects: Number of projects to create.
+        categories: Available categories to pick from.
+        geos: Available geographic records to pick from.
+        users: Available owners to pick from.
+        stages: Available funding stages to pick from.
+
+    Returns:
+        The persisted projects.
+
+    """
     projects = []
     for i in range(count_projects):
         date = fake.date_time_between(start_date="-1y", end_date="now")
@@ -145,6 +241,19 @@ async def create_projects(
 async def create_project_skills(
     session: AsyncSession, projects: list[Project], skills: list[Skill]
 ) -> list[ProjectSkill]:
+    """Attach a random set of skills to every project.
+
+    Each project receives between one and ``len(skills)`` distinct skills.
+
+    Args:
+        session: Session used to persist the records.
+        projects: Projects to link skills to.
+        skills: Available skills.
+
+    Returns:
+        The persisted project-skill links.
+
+    """
     project_skills_objects = []
     for project in projects:
         # каждый пользователь получает случайное количество навыков от 1 до len(skills)
@@ -164,6 +273,20 @@ async def create_project_skills(
 async def create_project_teams(
     session: AsyncSession, projects: list[Project], users: list[User]
 ) -> list[ProjectTeam]:
+    """Populate project teams with random users.
+
+    Each project receives between one and ``min(7, len(users))`` distinct
+    members.
+
+    Args:
+        session: Session used to persist the records.
+        projects: Projects to assign members to.
+        users: Available users to pick from.
+
+    Returns:
+        The persisted project-team links.
+
+    """
     project_teams_objects = []
     for project in projects:
         num_teams = random.randint(1, min(7, len(users)))
@@ -185,6 +308,20 @@ async def create_projects_comments(
     users: list[User],
     count_comments: int,
 ) -> None:
+    """Add faker-generated comments to a random subset of projects.
+
+    One third of the projects (at least one) are sampled, and each of them
+    receives between one and ``count_comments`` comments with dates falling
+    after the project creation time.
+
+    Args:
+        session: Session used to persist the records.
+        fake: Faker instance used to generate comment texts and dates.
+        projects: Projects to comment on.
+        users: Available comment authors.
+        count_comments: Maximum number of comments per project.
+
+    """
     comments_data_list = []
     comments_count = 0
     sample_size = max(1, len(projects) // 3)
