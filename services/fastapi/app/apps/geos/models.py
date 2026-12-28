@@ -14,7 +14,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.core.settings import Base
 
 if TYPE_CHECKING:
-    from app.apps.models import Project
+    from app.apps.projects.models import Project
 
 
 class Geo(Base):
@@ -29,7 +29,7 @@ class Geo(Base):
 
     __tablename__ = "geos"
 
-    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
     name: Mapped[str] = mapped_column(String, unique=True, nullable=False)
 
     projects: Mapped[list[Project]] = relationship("Project", back_populates="geo")

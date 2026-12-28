@@ -75,7 +75,7 @@ class ProjectRepository:
         if category_id is None:
             return None
 
-        stmt = select(models.Category.title).where(models.Category.id == category_id)
+        stmt = select(models.Category.name).where(models.Category.id == category_id)
         result = await self.session.execute(stmt)
         return result.scalar_one_or_none()
 
@@ -135,7 +135,7 @@ class ProjectRepository:
             )
             .join(models.User, models.Project.user_id == models.User.id)
             .join(models.Geo, models.Project.geo_id == models.Geo.id)
-            .join(models.Stage, models.Project.stage_id == models.Geo.id)
+            .join(models.Stage, models.Project.stage_id == models.Stage.id)
             .join(models.Category, models.Project.category_id == models.Category.id)
             .outerjoin(comments_subq, models.Project.id == comments_subq.c.project_id)
             .outerjoin(user_skills_subq, models.User.id == user_skills_subq.c.user_id)

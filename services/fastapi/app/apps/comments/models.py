@@ -6,6 +6,7 @@ Defines the comment model attached to projects and written by users.
 
 from __future__ import annotations
 
+from datetime import UTC, datetime
 from typing import TYPE_CHECKING
 
 from sqlalchemy import DateTime, ForeignKey, Integer, Text
@@ -14,7 +15,8 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.core.settings import Base
 
 if TYPE_CHECKING:
-    from app.apps.models import Project, User
+    from app.apps.projects.models import Project
+    from app.apps.users.models import User
 
 
 class Comment(Base):
@@ -33,15 +35,24 @@ class Comment(Base):
 
     __tablename__ = "comments"
 
-    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
     content: Mapped[str] = mapped_column(Text, nullable=False)
     user_id: Mapped[int] = mapped_column(
-        Integer, ForeignKey("users.id"), nullable=False
+        Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
     )
     project_id: Mapped[int] = mapped_column(
-        Integer, ForeignKey("projects.id"), nullable=False
+        Integer,
+        ForeignKey("projects.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
     )
-    created_at: Mapped[DateTime] = mapped_column(DateTime, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        # колонка в БД — timestamp без tz, поэтому храним наивный UTC
+        DateTime,
+        nullable=False,
+        index=True,
+        default=lambda: datetime.now(UTC).replace(tzinfo=None),
+    )
 
     # Связи
     project: Mapped[Project] = relationship(back_populates="comments")

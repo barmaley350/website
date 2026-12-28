@@ -12,7 +12,7 @@ from app.apps.schemas import (
 
 class ProjectCreate(BaseModel):
     title: str
-    content: str
+    description: str
     user_id: int
 
 
@@ -27,7 +27,7 @@ class ProjectResponse(BaseModel):
     stage_id: int
     user_id: int
     created_at: datetime
-    slug: str | None = None
+    slug: str
 
 
 class ProjectResponseWithRelations(BaseModel):

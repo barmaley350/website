@@ -9,13 +9,14 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from sqlalchemy import ForeignKey
+from sqlalchemy import ForeignKey, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.settings import Base
 
 if TYPE_CHECKING:
-    from app.apps.models import Project, User
+    from app.apps.projects.models import Project
+    from app.apps.users.models import User
 
 
 class UserSkill(Base):
@@ -30,8 +31,12 @@ class UserSkill(Base):
     """
 
     __tablename__ = "users_skills"
-    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), primary_key=True)
-    skill_id: Mapped[int] = mapped_column(ForeignKey("skills.id"), primary_key=True)
+    user_id: Mapped[int] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
+    skill_id: Mapped[int] = mapped_column(
+        ForeignKey("skills.id", ondelete="CASCADE"), primary_key=True
+    )
 
     # Связи к основным сущностям
     user: Mapped[User] = relationship(back_populates="skills")
@@ -50,15 +55,17 @@ class ProjectSkill(Base):
     """
 
     __tablename__ = "projects_skills"
-    project_id: Mapped[int] = mapped_column(ForeignKey("projects.id"), primary_key=True)
-    skill_id: Mapped[int] = mapped_column(ForeignKey("skills.id"), primary_key=True)
+    project_id: Mapped[int] = mapped_column(
+        ForeignKey("projects.id", ondelete="CASCADE"), primary_key=True
+    )
+    skill_id: Mapped[int] = mapped_column(
+        ForeignKey("skills.id", ondelete="CASCADE"), primary_key=True
+    )
 
     project: Mapped[Project] = relationship(back_populates="skills")
     skill: Mapped[Skill] = relationship(back_populates="project_skills")
 
 
-# FIX name должен быть nullable=False
-# Указано True только при создании демо данных
 class Skill(Base):
     """Skill that users possess and projects require.
 
@@ -71,8 +78,12 @@ class Skill(Base):
     """
 
     __tablename__ = "skills"
-    id: Mapped[int] = mapped_column(primary_key=True)
-    name: Mapped[str] = mapped_column(unique=True, nullable=True, index=True)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    name: Mapped[str] = mapped_column(String, unique=True, nullable=False, index=True)
 
-    user_skills: Mapped[list[UserSkill]] = relationship(back_populates="skill")
-    project_skills: Mapped[list[ProjectSkill]] = relationship(back_populates="skill")
+    user_skills: Mapped[list[UserSkill]] = relationship(
+        back_populates="skill", cascade="all, delete-orphan", passive_deletes=True
+    )
+    project_skills: Mapped[list[ProjectSkill]] = relationship(
+        back_populates="skill", cascade="all, delete-orphan", passive_deletes=True
+    )
