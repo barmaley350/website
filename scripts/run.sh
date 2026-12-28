@@ -22,10 +22,10 @@ source "$SCRIPT_DIR/commands/migrations.sh"
 source "$SCRIPT_DIR/commands/docker.sh"
 
 # Поддерживаемые ключи — единственный источник истины для --help и валидации
-CHOICES=(r1 r2 r3 g1 g2 g3 m1 5 7)
+CHOICES=(r1 r2 r3 g1 g2 g3 m1 m2)
 
 # Что и в каком порядке показываем в меню ("line" — горизонтальный разделитель)
-MENU_ORDER=(r1 r2 r3 line g1 g2 g3 line m1 line 5 7)
+MENU_ORDER=(r1 r2 r3 line g1 g2 g3 line m1 m2)
 
 # Что показываем в меню
 declare -A MENU=(
@@ -35,16 +35,14 @@ declare -A MENU=(
   [g1]="git push github"
   [g2]="git push gitlab"
   [g3]="git push github / gitlab"
-  [5]="Gen docker-compose.yaml (compose-viz)"
   [m1]="Make migrations (alembic revision --autogenerate)"
-  [7]="Apply migrations (alembic upgrade head)"
+  [m2]="Apply migrations (alembic upgrade head)"
 )
 
 # Описания (необязательные)
 declare -A DESCS=(
-  [5]="Генерация визуализации docker-compose.yaml"
   [m1]="Создание миграции. В контейнере ${DOCKER_BACKEND_CONTAINER}"
-  [7]="Применение миграции. В контейнере ${DOCKER_BACKEND_CONTAINER}"
+  [m2]="Применение миграции. В контейнере ${DOCKER_BACKEND_CONTAINER}"
 )
 
 
@@ -126,8 +124,9 @@ run_choice() {
         g2) git_push_gitlab ;;
         g3) git_push_github_gitlab ;;
         m1) make_migrations "$@" ;;
-        5)  compose_viz ;;
-        7)  apply_migrations ;;
+        m2) aply_migrations ;;
+        # 5)  compose_viz ;;
+        # 7)  apply_migrations ;;
         *)  return 2 ;;
     esac
 }
