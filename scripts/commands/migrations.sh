@@ -1,8 +1,14 @@
 make_migrations() {
-    cd $PROJECT_ROOT_DIR
-    read -p "Описание миграции (флаг -m): " description
-    docker compose exec ${DOCKER_BACKEND_SERVICE} uv run alembic revision --autogenerate -m "${description}"
+    # Описание можно передать аргументом: ./run.sh m1 "add users table"
+    local description="${1:-}"
 
-    cd $PROJECT_ROOT_DIR
-    continue
+    cd "$PROJECT_ROOT_DIR" || return 1
+    if [[ -z "$description" ]]; then
+        read -rp "Описание миграции (флаг -m): " description
+    fi
+    docker compose exec "$DOCKER_BACKEND_SERVICE" uv run alembic revision --autogenerate -m "$description"
+    local status=$?
+
+    cd "$PROJECT_ROOT_DIR"
+    continue $status
 }

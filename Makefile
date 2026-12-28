@@ -25,4 +25,4 @@ docker-ps:
 # end коммманды для docker
 
 run:
-	@bash ./scripts/run.sh
+	@bash ./scripts/run.sh $(ARGS)
