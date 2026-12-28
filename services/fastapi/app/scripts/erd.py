@@ -11,7 +11,7 @@ dot_digraph()
 
 render_er(
     Base,
-    "docs/erd.png",
+    "docs/assests/erd.png",
     # title="Схема БД fastapi-backend",
     sort_mode="original",
     # include_tables=["projects", "comments"],
