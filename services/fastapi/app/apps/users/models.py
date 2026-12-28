@@ -1,18 +1,41 @@
+"""SQLAlchemy models for the users domain.
+
+Defines the user account model that owns projects, comments, skills and
+project team memberships.
+
+"""
+
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from sqlalchemy import Boolean, ForeignKey, Integer, String
-from sqlalchemy.ext.associationproxy import association_proxy
+from sqlalchemy import Boolean, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.settings import Base
 
 if TYPE_CHECKING:
-    from app.apps.models import ProjectTeam, UserSkill
+    from app.apps.models import Comment, Project, ProjectTeam, UserSkill
 
 
 class User(Base):
+    """Registered user account.
+
+    Attributes:
+        id: Unique user identifier.
+        username: Unique user login.
+        email: Unique user email.
+        phone: Unique user phone number.
+        avatar_github: Optional GitHub avatar URL.
+        description: Optional user bio.
+        is_active: Whether the account is active.
+        skills: Skills linked to the user.
+        teams: Project team memberships of the user.
+        projects: Projects authored by the user.
+        comments: Comments written by the user.
+
+    """
+
     __tablename__ = "users"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
@@ -25,4 +48,5 @@ class User(Base):
 
     skills: Mapped[list[UserSkill]] = relationship(back_populates="user")
     teams: Mapped[list[ProjectTeam]] = relationship(back_populates="user")
-    # skills = association_proxy("user_skills", "skill")
+    projects: Mapped[list[Project]] = relationship("Project", back_populates="user")
+    comments: Mapped[list[Comment]] = relationship("Comment", back_populates="user")

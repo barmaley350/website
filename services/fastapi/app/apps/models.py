@@ -1,3 +1,10 @@
+"""Aggregated SQLAlchemy models of the application.
+
+Imports every ORM model so that a single import registers all mappers on
+the shared declarative base.
+
+"""
+
 from app.apps.categories.models import Category
 from app.apps.comments.models import Comment
 from app.apps.geos.models import Geo

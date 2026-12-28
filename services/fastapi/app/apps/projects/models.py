@@ -16,7 +16,7 @@ from sqlalchemy.orm import Mapped, Mapper, mapped_column, relationship
 from app.core.settings import Base
 
 if TYPE_CHECKING:
-    from app.apps.models import Category, Geo, ProjectSkill, Stage, User
+    from app.apps.models import Category, Comment, Geo, ProjectSkill, Stage, User
 
 
 class ProjectTeam(Base):
@@ -61,6 +61,7 @@ class Project(Base):
         category: Category of the project.
         geo: Location of the project.
         stage: Stage of the project.
+        comments: Comments left on the project.
 
     """
 
@@ -88,10 +89,11 @@ class Project(Base):
 
     skills: Mapped[list[ProjectSkill]] = relationship(back_populates="project")
     teams: Mapped[list[ProjectTeam]] = relationship(back_populates="project")
-    user: Mapped[User] = relationship("User", backref="projects")
-    category: Mapped[Category] = relationship("Category", backref="projects")
-    geo: Mapped[Geo] = relationship("Geo", backref="projects")
-    stage: Mapped[Stage] = relationship("Stage", backref="projects")
+    user: Mapped[User] = relationship("User", back_populates="projects")
+    category: Mapped[Category] = relationship("Category", back_populates="projects")
+    geo: Mapped[Geo] = relationship("Geo", back_populates="projects")
+    stage: Mapped[Stage] = relationship("Stage", back_populates="projects")
+    comments: Mapped[list[Comment]] = relationship("Comment", back_populates="project")
 
 
 # TODO Подумать как сделать slug уникальным

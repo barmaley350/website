@@ -1,3 +1,11 @@
+"""SQLAlchemy models for the comments domain.
+
+Defines the comment model attached to projects and written by users.
+
+"""
+
+from __future__ import annotations
+
 from typing import TYPE_CHECKING
 
 from sqlalchemy import DateTime, ForeignKey, Integer, Text
@@ -10,16 +18,16 @@ if TYPE_CHECKING:
 
 
 class Comment(Base):
-    """Модель комментария.
+    """Comment left by a user on a project.
 
     Attributes:
-        id (int): Уникальный идентификатор комментария.
-        content (str): Текстовое содержимое комментария.
-        user_id (int): Идентификатор автора комментария.
-        project_id (int): Идентификатор проекта, к которому относится комментарий.
-        created_at (DateTime): Дата и время создания комментария.
-        object (Project): Проект, к которому относится комментарий.
-        user (User): Автор комментария.
+        id: Unique comment identifier.
+        content: Comment text.
+        user_id: Identifier of the comment author.
+        project_id: Identifier of the commented project.
+        created_at: Date and time when the comment was created.
+        project: Project the comment belongs to.
+        user: Author of the comment.
 
     """
 
@@ -36,5 +44,5 @@ class Comment(Base):
     created_at: Mapped[DateTime] = mapped_column(DateTime, nullable=False)
 
     # Связи
-    object: Mapped["Project"] = relationship("Project", backref="comments")
-    user: Mapped["User"] = relationship("User", backref="comments")
+    project: Mapped[Project] = relationship(back_populates="comments")
+    user: Mapped[User] = relationship(back_populates="comments")
