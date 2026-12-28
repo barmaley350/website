@@ -11,7 +11,8 @@ from pydantic import computed_field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy import URL
 
-ENV_FILE = Path(__file__).resolve().parent.parent.parent / ".env"
+ENV_BACKEND = Path(__file__).resolve().parents[3] / ".env"
+ENV_PROJECT = Path(__file__).resolve().parents[5] / ".env"
 
 
 class MyBaseSettings(BaseSettings):
@@ -31,7 +32,7 @@ class MyBaseSettings(BaseSettings):
     """
 
     model_config = SettingsConfigDict(
-        env_file=ENV_FILE,
+        env_file=[ENV_BACKEND, ENV_PROJECT],
         env_prefix="POSTGRES_",
         env_file_encoding="utf8",
         extra="ignore",
