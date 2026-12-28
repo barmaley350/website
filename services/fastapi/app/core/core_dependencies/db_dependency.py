@@ -1,3 +1,10 @@
+"""Database engine and session factory configuration.
+
+Builds the SQLAlchemy async engine and session factory from application
+settings and keeps them in a single ``DBDependency`` instance.
+
+"""
+
 from sqlalchemy.ext.asyncio import (
     AsyncEngine,
     AsyncSession,
