@@ -5,7 +5,7 @@ git_push_github() {
     local status=$?
     # git push gitlab main
     cd "$PROJECT_ROOT_DIR"
-    continue $status
+    finish $status
 }
 
 
@@ -15,7 +15,7 @@ git_push_gitlab() {
     git push gitlab main
     local status=$?
     cd "$PROJECT_ROOT_DIR"
-    continue $status
+    finish $status
 }
 
 git_push_github_gitlab() {
@@ -25,5 +25,5 @@ git_push_github_gitlab() {
     git push gitlab main
     local status=$?
     cd "$PROJECT_ROOT_DIR"
-    continue $status
+    finish $status
 }

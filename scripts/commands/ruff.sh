@@ -5,7 +5,7 @@ run_ruff_check_statistics() {
     uv run ruff check --statistics
     local status=$?
     cd "$PROJECT_ROOT_DIR"
-    continue $status
+    finish $status
 }
 
 run_ruff_check() {
@@ -15,7 +15,7 @@ run_ruff_check() {
     uv run ruff check
     local status=$?
     cd "$PROJECT_ROOT_DIR"
-    continue $status
+    finish $status
 }
 
 run_ruff_check_fix() {
@@ -25,5 +25,5 @@ run_ruff_check_fix() {
     uv run ruff check --fix
     local status=$?
     cd "$PROJECT_ROOT_DIR"
-    continue $status
+    finish $status
 }
