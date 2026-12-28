@@ -36,7 +36,7 @@ async def create_categories(session: AsyncSession, fake: Faker) -> list[Category
     return categories
 
 
-async def create_skills(session: AsyncSession, fake: Faker) -> list[Skill]:
+async def create_skills(session: AsyncSession) -> list[Skill]:
     skills_data = ["python3", "sql", "clickhouse", "fastapi"]
     skills = [Skill(name=name) for name in skills_data]
     session.add_all(skills)
@@ -44,7 +44,7 @@ async def create_skills(session: AsyncSession, fake: Faker) -> list[Skill]:
     return skills
 
 
-async def create_geos(session: AsyncSession, fake: Faker) -> list[Geo]:
+async def create_geos(session: AsyncSession) -> list[Geo]:
     geos_data = [
         "Москва",
         "РФ",
@@ -57,7 +57,7 @@ async def create_geos(session: AsyncSession, fake: Faker) -> list[Geo]:
     return geos
 
 
-async def create_stages(session: AsyncSession, fake: Faker) -> list[Stage]:
+async def create_stages(session: AsyncSession) -> list[Stage]:
     stages_data = [
         {"name": "Идея и исследование", "description": ""},
         {"name": "Pre-seed", "description": ""},
@@ -120,7 +120,6 @@ async def create_projects(
     users: list[User],
     stages: list[Stage],
 ) -> list[Project]:
-    pass
     projects = []
     for i in range(count_projects):
         date = fake.date_time_between(start_date="-1y", end_date="now")
@@ -130,7 +129,7 @@ async def create_projects(
             is_active=True,
             category_id=categories[random.randint(0, len(categories) - 1)].id,
             geo_id=geos[random.randint(0, len(geos) - 1)].id,
-            stage_id=stages[random.randint(0, len(geos) - 1)].id,
+            stage_id=stages[random.randint(0, len(stages) - 1)].id,
             user_id=users[random.randint(0, len(users) - 1)].id,
             created_at=date,
         )
@@ -167,7 +166,7 @@ async def create_project_teams(
 ) -> list[ProjectTeam]:
     project_teams_objects = []
     for project in projects:
-        num_teams = random.randint(1, 7)
+        num_teams = random.randint(1, min(7, len(users)))
         chosen_users = random.sample(users, num_teams)
         for user in chosen_users:
             project_team = ProjectTeam(project_id=project.id, user_id=user.id)
