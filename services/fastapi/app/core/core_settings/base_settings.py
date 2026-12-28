@@ -36,8 +36,3 @@ class MyBaseSettings(BaseSettings):
     @property
     def database_url(self) -> URL:
         return self._build_url("postgresql+asyncpg")
-
-    @computed_field  # type: ignore[prop-decorator]
-    @property
-    def database_sync_url(self) -> URL:
-        return self._build_url("postgresql+psycopg2")

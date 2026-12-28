@@ -1,13 +1,9 @@
-from functools import cached_property
-
-from sqlalchemy import Engine, create_engine
 from sqlalchemy.ext.asyncio import (
     AsyncEngine,
     AsyncSession,
     async_sessionmaker,
     create_async_engine,
 )
-from sqlalchemy.orm import Session, sessionmaker
 
 from app.core.settings import get_settings
 
@@ -15,10 +11,15 @@ settings = get_settings()
 
 
 class DBDependency:
-    """Manage the database engines and session factories.
+    """Asynchronous database dependency container.
 
-    Provides dependencies for creating SQLAlchemy asynchronous and synchronous
-    sessions and accessing the underlying database engines.
+    Manages the lifecycle of the SQLAlchemy asynchronous engine and the
+    session factory used to create database sessions.
+
+    Attributes:
+        _engine: Asynchronous SQLAlchemy engine instance.
+        _session_factory: Factory used to create asynchronous sessions.
+
     """
 
     def __init__(self) -> None:
@@ -32,32 +33,22 @@ class DBDependency:
             bind=self._engine, expire_on_commit=False
         )
 
-        self._sync_engine = create_engine(
-            url=settings.base_settings.database_sync_url,
-            echo=settings.base_settings.db_echo,
-            pool_pre_ping=True,
-        )
-
-        self._sync_session_factory = sessionmaker(
-            bind=self._sync_engine, expire_on_commit=False
-        )
-
     @property
     def db_session(self) -> async_sessionmaker[AsyncSession]:
-        """Return the factory used to create asynchronous database sessions."""
+        """Return the session factory.
+
+        Returns:
+            The asynchronous session factory bound to the engine.
+
+        """
         return self._session_factory
 
     @property
     def db_engine(self) -> AsyncEngine:
-        """Return the asynchronous SQLAlchemy database engine."""
+        """Return the database engine.
+
+        Returns:
+            The asynchronous SQLAlchemy database engine.
+
+        """
         return self._engine
-
-    @cached_property
-    def sync_db_engine(self) -> Engine:
-        """Return the synchronous database engine, created on first access."""
-        return self._sync_engine
-
-    @cached_property
-    def sync_db_session(self) -> sessionmaker[Session]:
-        """Return the factory used to create synchronous database sessions."""
-        return self._sync_session_factory
