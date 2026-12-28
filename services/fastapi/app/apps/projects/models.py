@@ -1,11 +1,17 @@
+"""SQLAlchemy models for the projects domain.
+
+Defines the project and project team models along with an event listener
+that generates a project slug before insert and update.
+
+"""
+
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from slugify import slugify
-from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, String, event
-from sqlalchemy.ext.associationproxy import association_proxy
-from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy import Boolean, Connection, DateTime, ForeignKey, Integer, String, event
+from sqlalchemy.orm import Mapped, Mapper, mapped_column, relationship
 
 from app.core.settings import Base
 
@@ -14,13 +20,13 @@ if TYPE_CHECKING:
 
 
 class ProjectTeam(Base):
-    """Модель участника команды проекта.
+    """Project team member model.
 
     Attributes:
-        project_id: Идентификатор проекта.
-        user_id: Идентификатор пользователя.
-        user: Пользователь, являющийся участником команды.
-        project: Проект, в команду которого входит пользователь.
+        project_id: Identifier of the project.
+        user_id: Identifier of the user.
+        user: User who is a member of the team.
+        project: Project the user belongs to.
 
     """
 
@@ -35,26 +41,26 @@ class ProjectTeam(Base):
 
 # FIX description_full -> False
 class Project(Base):
-    """Модель проекта.
+    """Project model.
 
     Attributes:
-        id: Уникальный идентификатор проекта.
-        title: Название проекта.
-        description: Краткое описание проекта.
-        description_full: Полное описание проекта.
-        is_active: Флаг активности проекта.
-        category_id: Идентификатор категории проекта.
-        geo_id: Идентификатор геолокации проекта.
-        stage_id: Идентификатор стадии проекта.
-        user_id: Идентификатор автора проекта.
-        created_at: Дата и время создания проекта.
-        slug: Уникальный URL-совместимый идентификатор проекта.
-        skills: Список навыков, требуемых для проекта.
-        teams: Список участников команды проекта.
-        user: Автор проекта.
-        category: Категория проекта.
-        geo: Геолокация проекта.
-        stage: Стадия проекта.
+        id: Unique project identifier.
+        title: Project title.
+        description: Short project description.
+        description_full: Full project description.
+        is_active: Whether the project is active.
+        category_id: Identifier of the project category.
+        geo_id: Identifier of the project location.
+        stage_id: Identifier of the project stage.
+        user_id: Identifier of the project author.
+        created_at: Date and time when the project was created.
+        slug: Unique URL-friendly project identifier.
+        skills: Skills required for the project.
+        teams: Team members of the project.
+        user: Author of the project.
+        category: Category of the project.
+        geo: Location of the project.
+        stage: Stage of the project.
 
     """
 
@@ -92,6 +98,16 @@ class Project(Base):
 # Событие для автоматической генерации slug
 @event.listens_for(Project, "before_insert")
 @event.listens_for(Project, "before_update")
-def generate_slug(mapper, connection, target):
+def generate_slug(
+    _mapper: Mapper[Any], _connection: Connection, target: Project
+) -> None:
+    """Generate the project slug when it was not set manually.
+
+    Args:
+        _mapper: SQLAlchemy mapper bound to the event.
+        _connection: Connection used for the current operation.
+        target: ``Project`` instance being persisted.
+
+    """
     if not target.slug:  # если slug не задан вручную
         target.slug = slugify(target.title)
