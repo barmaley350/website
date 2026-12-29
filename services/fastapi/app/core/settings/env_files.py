@@ -2,13 +2,16 @@
 
 The service file is read first and the project root second, so variables
 declared at the project level are visible to every service and can be
-overridden locally.
+overridden locally. Only existing files are included, so the same code works
+both in the repository and inside a container where the service is mounted
+at a different depth.
 
 """
 
 from pathlib import Path
 
-ENV_BACKEND = Path(__file__).resolve().parents[3] / ".env"
-ENV_PROJECT = Path(__file__).resolve().parents[5] / ".env"
-
-ENV_FILES = (ENV_BACKEND, ENV_PROJECT)
+ENV_FILES: tuple[Path, ...] = tuple(
+    directory / ".env"
+    for directory in Path(__file__).resolve().parents
+    if (directory / ".env").is_file()
+)
