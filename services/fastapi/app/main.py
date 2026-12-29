@@ -11,7 +11,7 @@ from fastapi import FastAPI
 
 from app.apps import routers
 from app.core.dependencies import dispose_all
-from app.core.exception_handlers import register_exception_handlers
+from app.core.exceptions import register_exception_handlers
 
 
 @asynccontextmanager
