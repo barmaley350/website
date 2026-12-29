@@ -1,7 +1,7 @@
-"""Application settings container and shared SQLAlchemy declarative base.
+"""Application settings access and the shared SQLAlchemy declarative base.
 
-Exposes a cached ``Settings`` instance and the ``Base`` class inherited by
-all ORM models.
+Settings are read on the first access instead of at import time, so importing
+the application does not require ``POSTGRES_*`` variables to be present.
 
 """
 
@@ -12,28 +12,17 @@ from sqlalchemy.orm import declarative_base
 from app.core.core_settings.base_settings import MyBaseSettings
 
 
-class Settings:
-    """Aggregated application settings.
-
-    Attributes:
-        base_settings: Base settings loaded from the environment.
-
-    """
-
-    base_settings: MyBaseSettings = MyBaseSettings()  # pyright: ignore[reportCallIssue]
-
-
 @lru_cache
-def get_settings() -> Settings:
-    """Return the cached application settings instance.
+def get_settings() -> MyBaseSettings:
+    """Return the cached application settings.
 
-    The result is memoized, so repeated calls return the same object.
+    The settings are created on the first call and reused afterwards.
 
     Returns:
-        The process-wide ``Settings`` instance.
+        The process-wide settings instance.
 
     """
-    return Settings()
+    return MyBaseSettings()  # pyright: ignore[reportCallIssue]
 
 
 Base = declarative_base()

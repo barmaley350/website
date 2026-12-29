@@ -3,7 +3,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
 from app.apps import routers
-from app.core.dependencies import get_engine
+from app.core.dependencies import dispose_engine
 from app.core.exception_handlers import register_exception_handlers
 
 
@@ -12,7 +12,7 @@ async def lifespan(app: FastAPI):
     try:
         yield
     finally:
-        await get_engine().dispose()  # закрыть пул соединений
+        await dispose_engine()
 
 
 app = FastAPI(title="TestAPI", version="1.0.0", root_path="/backend", lifespan=lifespan)

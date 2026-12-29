@@ -1,7 +1,7 @@
 """Database engine and session factory configuration.
 
-Builds the SQLAlchemy async engine and session factory from application
-settings and keeps them in a single ``DBDependency`` instance.
+The engine and the session factory are created on first access, so importing
+the application does not require database settings.
 
 """
 
@@ -14,48 +14,59 @@ from sqlalchemy.ext.asyncio import (
 
 from app.core.settings import get_settings
 
-settings = get_settings()
-
 
 class DBDependency:
     """Asynchronous database dependency container.
 
-    Manages the lifecycle of the SQLAlchemy asynchronous engine and the
-    session factory used to create database sessions.
-
     Attributes:
-        _engine: Asynchronous SQLAlchemy engine instance.
-        _session_factory: Factory used to create asynchronous sessions.
+        _engine: Engine created on the first :attr:`db_engine` access.
+        _session_factory: Session factory created on the first
+            :attr:`db_session` access.
 
     """
 
     def __init__(self) -> None:
-        """Initialize the asynchronous database engine and session factory."""
-        self._engine = create_async_engine(
-            url=settings.base_settings.database_url,
-            echo=settings.base_settings.db_echo,
-            pool_pre_ping=True,
-        )
-        self._session_factory = async_sessionmaker(
-            bind=self._engine, expire_on_commit=False
-        )
+        """Initialize an empty container without reading settings."""
+        self._engine: AsyncEngine | None = None
+        self._session_factory: async_sessionmaker[AsyncSession] | None = None
 
     @property
     def db_session(self) -> async_sessionmaker[AsyncSession]:
-        """Return the session factory.
+        """Return the session factory, creating it on first access.
 
         Returns:
-            The asynchronous session factory bound to the engine.
+            The asynchronous session factory bound to the shared engine.
 
         """
+        if self._session_factory is None:
+            self._session_factory = async_sessionmaker(
+                bind=self.db_engine, expire_on_commit=False
+            )
         return self._session_factory
 
     @property
     def db_engine(self) -> AsyncEngine:
-        """Return the database engine.
+        """Return the shared engine, creating it on first access.
 
         Returns:
-            The asynchronous SQLAlchemy database engine.
+            The asynchronous SQLAlchemy engine.
 
         """
+        if self._engine is None:
+            settings = get_settings()
+            self._engine = create_async_engine(
+                url=settings.database_url,
+                echo=settings.db_echo,
+                pool_pre_ping=True,
+            )
         return self._engine
+
+    @property
+    def engine_created(self) -> bool:
+        """Return whether the engine has already been created.
+
+        Returns:
+            ``True`` if :attr:`db_engine` was accessed at least once.
+
+        """
+        return self._engine is not None

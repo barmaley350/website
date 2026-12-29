@@ -36,3 +36,13 @@ def get_engine() -> AsyncEngine:
 
     """
     return db.db_engine
+
+
+async def dispose_engine() -> None:
+    """Dispose the shared engine if it was created.
+
+    Called on application shutdown; safe when no query was executed because the
+    engine is never created just to be disposed.
+    """
+    if db.engine_created:
+        await db.db_engine.dispose()
