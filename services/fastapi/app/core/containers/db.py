@@ -7,7 +7,7 @@ the web stack.
 
 """
 
-from collections.abc import AsyncIterator
+from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 
 from sqlalchemy.ext.asyncio import (
@@ -77,7 +77,7 @@ class DBDependency:
         return self._engine is not None
 
     @asynccontextmanager
-    async def session_scope(self) -> AsyncIterator[AsyncSession]:
+    async def session_scope(self) -> AsyncGenerator[AsyncSession, None]:
         """Open a session for the duration of the ``async with`` block.
 
         Works both inside FastAPI dependencies and in scripts that cannot use
