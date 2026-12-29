@@ -25,7 +25,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import Mapped, Mapper, mapped_column, relationship
 
-from app.core.settings import Base
+from app.db.base import Base
 
 if TYPE_CHECKING:
     from app.apps.categories.models import Category

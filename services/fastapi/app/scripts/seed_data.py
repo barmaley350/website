@@ -25,7 +25,7 @@ from sqlalchemy import select, text
 
 from app.apps.models import Category
 from app.core.containers.db import db
-from app.core.settings import Base
+from app.db.base import Base
 
 from .modules import func
 

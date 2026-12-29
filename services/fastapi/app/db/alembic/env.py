@@ -6,7 +6,8 @@ from sqlalchemy import pool
 from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import async_engine_from_config
 
-from app.core.settings import Base, get_settings
+from app.core.settings import get_settings
+from app.db.base import Base
 
 settings = get_settings()
 
