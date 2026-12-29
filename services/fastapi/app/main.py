@@ -1,3 +1,10 @@
+"""Application entry point for the FastAPI service.
+
+Creates the ``FastAPI`` instance, registers exception handlers and
+includes all API routers. Exposed as ``app.main:app``.
+"""
+
+from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
@@ -8,7 +15,17 @@ from app.core.exception_handlers import register_exception_handlers
 
 
 @asynccontextmanager
-async def lifespan(app: FastAPI):
+async def lifespan(_app: FastAPI) -> AsyncGenerator[None]:
+    """Manage application lifespan resources.
+
+    Releases shared resources after the application stops serving requests.
+
+    Args:
+        _app: The FastAPI application whose lifespan is managed.
+
+    Yields:
+        Control back to the application for the duration of its lifetime.
+    """
     try:
         yield
     finally:
