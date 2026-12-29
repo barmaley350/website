@@ -6,6 +6,7 @@ from sqlalchemy import pool
 from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import async_engine_from_config
 
+import app.apps.models  # noqa: F401  # side effect: регистрирует все ORM-модели
 from app.core.settings import get_settings
 from app.db.base import Base
 
@@ -30,6 +31,11 @@ if config.config_file_name is not None:
 # from myapp import mymodel
 # target_metadata = mymodel.Base.metadata
 target_metadata = Base.metadata
+
+if not target_metadata.tables:
+    message = "Base.metadata is empty: import app.apps.models before reading metadata"
+    raise RuntimeError(message)
+
 
 # other values from the config, defined by the needs of env.py,
 # can be acquired:
