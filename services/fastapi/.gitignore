@@ -50,7 +50,6 @@ coverage.xml
 
 # Docker и контейнеры
 docker-compose.override.yml
-.dockerignore
 
 # База данных (если используете SQLite локально)
 *.db
