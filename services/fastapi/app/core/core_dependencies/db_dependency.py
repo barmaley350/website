@@ -55,8 +55,8 @@ class DBDependency:
         if self._engine is None:
             settings = get_settings()
             self._engine = create_async_engine(
-                url=settings.database_url,
-                echo=settings.db_echo,
+                url=settings.postgres.database_url,
+                echo=settings.postgres.db_echo,
                 pool_pre_ping=True,
             )
         return self._engine

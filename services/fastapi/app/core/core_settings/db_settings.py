@@ -1,24 +1,22 @@
-"""Base application settings sourced from the environment.
+"""PostgreSQL connection settings.
 
-Reads PostgreSQL connection parameters from the ``.env`` file next to the
-FastAPI service or from environment variables prefixed with ``POSTGRES_``.
+Variables are prefixed with ``POSTGRES_`` because they describe the database
+resource: the same values are read by the API, Alembic and Docker Compose,
+which passes them to the ``postgres`` container.
 
 """
-
-from pathlib import Path
 
 from pydantic import computed_field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy import URL
 
-ENV_BACKEND = Path(__file__).resolve().parents[3] / ".env"
-ENV_PROJECT = Path(__file__).resolve().parents[5] / ".env"
+from app.core.core_settings.env_files import ENV_FILES
 
 
-class MyBaseSettings(BaseSettings):
+class PostgresSettings(BaseSettings):
     """PostgreSQL connection settings.
 
-    Loads connection parameters from ``ENV_FILE`` or from environment
+    Loads connection parameters from the ``.env`` files or from environment
     variables prefixed with ``POSTGRES_``; unknown keys are ignored.
 
     Attributes:
@@ -32,7 +30,7 @@ class MyBaseSettings(BaseSettings):
     """
 
     model_config = SettingsConfigDict(
-        env_file=[ENV_BACKEND, ENV_PROJECT],
+        env_file=ENV_FILES,
         env_prefix="POSTGRES_",
         env_file_encoding="utf8",
         extra="ignore",
