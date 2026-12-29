@@ -14,7 +14,6 @@ Usage::
 """
 
 import asyncio
-from contextlib import asynccontextmanager
 from pathlib import Path
 
 import typer
@@ -25,14 +24,12 @@ from sqlalchemy import func as sa_func
 from sqlalchemy import select, text
 
 from app.apps.models import Category
-from app.core.dependencies import db, get_session
+from app.core.containers.db import db
 from app.core.settings import Base
 
 from .modules import func
 
 ALEMBIC_INI = Path(__file__).resolve().parents[2] / "alembic.ini"
-# get_session — асинхронный генератор для Depends; для `async with` нужен контекст.
-session_scope = asynccontextmanager(get_session)
 
 app = typer.Typer()
 fake = Faker("ru_RU")
@@ -129,7 +126,7 @@ async def async_seed(
     engine = db.db_engine
 
     try:
-        async with session_scope() as session:
+        async with db.session_scope() as session:
             if await session.scalar(select(sa_func.count()).select_from(Category)):
                 typer.echo("В таблицах уже есть данные: запустите с --drop.")
                 raise typer.Exit(code=1)

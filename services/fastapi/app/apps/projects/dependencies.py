@@ -1,15 +1,14 @@
 from typing import Annotated
 
 from fastapi import Depends
-from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.apps.projects.repositories import ProjectRepository
 from app.apps.projects.services import ProjectService
-from app.core.dependencies import get_session
+from app.core.dependencies import DBSession
 
 
 async def get_project_repository(
-    session: Annotated[AsyncSession, Depends(dependency=get_session)],
+    session: DBSession,
 ) -> ProjectRepository:
     return ProjectRepository(session)
 

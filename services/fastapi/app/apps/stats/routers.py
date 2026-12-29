@@ -1,19 +1,16 @@
-from typing import Annotated
-
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter
 from sqlalchemy import desc, func, select
-from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.apps import models
 from app.apps.stats.schemas import StatResponse
-from app.core.dependencies import get_session
+from app.core.dependencies import DBSession
 
 router = APIRouter(prefix="/api/v1", tags=["Stats"])
 
 
 @router.get("/stats/", response_model=StatResponse)
 async def get_stats(
-    db: Annotated[AsyncSession, Depends(get_session)],
+    db: DBSession,
 ):
     stmt = (
         select(
