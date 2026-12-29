@@ -29,7 +29,7 @@ from app.db.base import Base
 
 from .modules import func
 
-ALEMBIC_INI = Path(__file__).resolve().parents[2] / "alembic.ini"
+ALEMBIC_INI = Path(__file__).resolve().parents[1] / "alembic.ini"
 
 app = typer.Typer()
 fake = Faker("ru_RU")
