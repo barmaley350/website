@@ -23,7 +23,7 @@ from faker import Faker
 from sqlalchemy import func as sa_func
 from sqlalchemy import select, text
 
-import app.apps.models  # регистрирует все модели для Base.metadata
+import app.registry  # регистрирует все модели для Base.metadata
 from app.apps.categories.models import Category
 from app.core.containers.db import db
 from app.db.base import Base

@@ -2,12 +2,10 @@ from datetime import datetime
 
 from pydantic import BaseModel
 
-from app.apps.schemas import (
-    CategoryResponse,
-    GeoResponse,
-    StageResponse,
-    UserResponse,
-)
+from app.apps.categories.schemas import CategoryResponse
+from app.apps.geos.schemas import GeoResponse
+from app.apps.stages.schemas import StageResponse
+from app.apps.users.schemas import UserResponse
 
 
 class ProjectCreate(BaseModel):

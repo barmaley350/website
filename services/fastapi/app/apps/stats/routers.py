@@ -7,10 +7,10 @@ from app.apps.projects.models import Project
 from app.apps.stats.schemas import StatResponse
 from app.core.dependencies import DBSession
 
-router = APIRouter(prefix="/api/v1", tags=["Stats"])
+router = APIRouter(prefix="/stats", tags=["Stats"])
 
 
-@router.get("/stats/", response_model=StatResponse)
+@router.get("/", response_model=StatResponse)
 async def get_stats(
     db: DBSession,
 ):

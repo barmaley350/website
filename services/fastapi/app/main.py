@@ -9,8 +9,8 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-import app.apps.models  # регистрирует все ORM-модели
-from app.apps import routers
+import app.registry  # регистрирует все ORM-модели
+from app.api import api_router
 from app.core.dependencies import dispose_all
 from app.core.exceptions import register_exception_handlers
 
@@ -38,6 +38,4 @@ app = FastAPI(title="TestAPI", version="1.0.0", root_path="/backend", lifespan=l
 register_exception_handlers(app)
 
 
-app.include_router(routers.project)
-app.include_router(routers.main)
-app.include_router(routers.stat)
+app.include_router(api_router)

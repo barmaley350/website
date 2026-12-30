@@ -7,11 +7,11 @@ from fastapi import APIRouter, Depends, Query
 from app.apps.projects import schemas, services
 from app.apps.projects.dependencies import get_project_service
 
-router = APIRouter(prefix="/api/v1", tags=["Projects"])
+router = APIRouter(prefix="/projects", tags=["Projects"])
 
 
 @router.get(
-    "/projects/{project_slug}/related/",
+    "/{project_slug}/related/",
     response_model=schemas.RelatedProjectsResponse,
 )
 async def get_project_related(
@@ -23,9 +23,7 @@ async def get_project_related(
     return await service.get_projects_related(obj)
 
 
-@router.get(
-    "/projects/{project_slug}", response_model=schemas.ProjectResponseWithRelations
-)
+@router.get("/{project_slug}", response_model=schemas.ProjectResponseWithRelations)
 async def get_project(
     project_slug: str,
     service: Annotated[services.ProjectService, Depends(get_project_service)],
@@ -38,7 +36,7 @@ async def get_project(
     return await service.get_project(project_slug)
 
 
-@router.get("/projects/", response_model=schemas.PaginatedProjectsResponse)
+@router.get("/", response_model=schemas.PaginatedProjectsResponse)
 async def get_projects(
     service: Annotated[services.ProjectService, Depends(get_project_service)],
     page: Annotated[int, Query(ge=1)] = 1,
