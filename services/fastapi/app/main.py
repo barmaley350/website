@@ -9,6 +9,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
+import app.apps.models  # регистрирует все ORM-модели
 from app.apps import routers
 from app.core.dependencies import dispose_all
 from app.core.exceptions import register_exception_handlers

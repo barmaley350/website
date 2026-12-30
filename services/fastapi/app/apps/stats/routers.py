@@ -1,7 +1,9 @@
 from fastapi import APIRouter
 from sqlalchemy import desc, func, select
 
-from app.apps import models
+from app.apps.categories.models import Category
+from app.apps.geos.models import Geo
+from app.apps.projects.models import Project
 from app.apps.stats.schemas import StatResponse
 from app.core.dependencies import DBSession
 
@@ -14,11 +16,11 @@ async def get_stats(
 ):
     stmt = (
         select(
-            models.Geo.name,
-            func.count(models.Project.id).label("project_count"),
+            Geo.name,
+            func.count(Project.id).label("project_count"),
         )
-        .join(models.Project, models.Geo.id == models.Project.geo_id)  # INNER JOIN
-        .group_by(models.Geo.id)  # группируем по городу
+        .join(Project, Geo.id == Project.geo_id)  # INNER JOIN
+        .group_by(Geo.id)  # группируем по городу
         .order_by(desc("project_count"))
         .limit(5)
     )
@@ -31,13 +33,11 @@ async def get_stats(
     #
     stmt = (
         select(
-            models.Category.name,  # или models.City.id, если нужно
-            func.count(models.Project.id).label("project_count"),
+            Category.name,  # или Category.id, если нужно
+            func.count(Project.id).label("project_count"),
         )
-        .join(
-            models.Category, models.Project.category_id == models.Category.id
-        )  # INNER JOIN
-        .group_by(models.Category.id)  # группируем по городу
+        .join(Category, Project.category_id == Category.id)  # INNER JOIN
+        .group_by(Category.id)  # группируем по городу
         .order_by(desc("project_count"))
         .limit(5)
     )

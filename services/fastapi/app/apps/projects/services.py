@@ -1,7 +1,7 @@
 # app/services/object_service.py
 from typing import Any
 
-from app.apps import models
+from app.apps.projects.models import Project
 from app.apps.projects.repositories import ProjectRepository
 
 
@@ -9,7 +9,7 @@ class ProjectService:
     def __init__(self, repo: ProjectRepository):
         self.repo = repo
 
-    async def get_projects_related(self, obj: models.Project) -> dict[str, Any]:
+    async def get_projects_related(self, obj: Project) -> dict[str, Any]:
         rows = await self.repo.get_similar_projects(obj=obj)
         renamed_rows = [
             {
@@ -72,6 +72,6 @@ class ProjectService:
             "category_id": filters.get("category_id") if filters else None,
         }
 
-    async def get_project_by_id(self, project_slug: str) -> models.Project | None:
+    async def get_project_by_id(self, project_slug: str) -> Project | None:
         """Получает объект по его Slug или None, если не найден."""
         return await self.repo.get_project_by_slug(project_slug)

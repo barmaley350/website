@@ -13,18 +13,13 @@ import random
 from faker import Faker
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.apps.models import (
-    Category,
-    Comment,
-    Geo,
-    Project,
-    ProjectSkill,
-    ProjectTeam,
-    Skill,
-    Stage,
-    User,
-    UserSkill,
-)
+from app.apps.categories.models import Category
+from app.apps.comments.models import Comment
+from app.apps.geos.models import Geo
+from app.apps.projects.models import Project, ProjectTeam
+from app.apps.skills.models import ProjectSkill, Skill, UserSkill
+from app.apps.stages.models import Stage
+from app.apps.users.models import User
 
 
 def process(i: int, model: str) -> None:

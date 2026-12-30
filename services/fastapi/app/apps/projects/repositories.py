@@ -1,12 +1,16 @@
 from typing import Any
 
-from fastapi import APIRouter, HTTPException, status
 from sqlalchemy import Select, func, select
-from sqlalchemy.engine import RowMapping
-from sqlalchemy.exc import MultipleResultsFound, NoResultFound
+from sqlalchemy.exc import NoResultFound
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.apps import models
+from app.apps.categories.models import Category
+from app.apps.comments.models import Comment
+from app.apps.geos.models import Geo
+from app.apps.projects.models import Project, ProjectTeam
+from app.apps.skills.models import ProjectSkill, Skill, UserSkill
+from app.apps.stages.models import Stage
+from app.apps.users.models import User
 
 
 class ProjectRepository:
@@ -15,52 +19,48 @@ class ProjectRepository:
 
     async def get_comments_count(self, project_id: int) -> int:
         """Количество комментариев к объекту."""
-        stmt = select(func.count(models.Comment.id)).where(
-            models.Comment.project_id == project_id
-        )
+        stmt = select(func.count(Comment.id)).where(Comment.project_id == project_id)
         return (await self.session.execute(stmt)).scalar() or 0
 
     async def get_similar_projects(
         self,
-        obj: models.Project,
+        obj: Project,
         limit: int = 3,
     ):
         """Похожие объекты (по городу, категории, транзакции, исключая текущий)."""
         comments_subq = (
-            select(
-                models.Comment.project_id, func.count(models.Comment.id).label("cnt")
-            )
-            .group_by(models.Comment.project_id)
+            select(Comment.project_id, func.count(Comment.id).label("cnt"))
+            .group_by(Comment.project_id)
             .subquery()
         )
 
         # Основной запрос с выбором всех нужных полей
         stmt = (
             select(
-                models.Project,
-                models.User,
-                models.Geo,
-                models.Category,
+                Project,
+                User,
+                Geo,
+                Category,
                 func.coalesce(comments_subq.c.cnt, 0).label("comments_count"),
             )
-            .join(models.User, models.Project.user_id == models.User.id)
-            .join(models.Geo, models.Project.geo_id == models.Geo.id)
-            .join(models.Category, models.Project.category_id == models.Category.id)
-            .outerjoin(comments_subq, models.Project.id == comments_subq.c.project_id)
+            .join(User, Project.user_id == User.id)
+            .join(Geo, Project.geo_id == Geo.id)
+            .join(Category, Project.category_id == Category.id)
+            .outerjoin(comments_subq, Project.id == comments_subq.c.project_id)
             .where(
-                models.Project.geo_id == obj.geo_id,
-                models.Project.category_id == obj.category_id,
-                models.Project.id != obj.id,  # исключаем текущий объект
+                Project.geo_id == obj.geo_id,
+                Project.category_id == obj.category_id,
+                Project.id != obj.id,  # исключаем текущий объект
             )
             .limit(limit)
-            .order_by(models.Project.created_at.desc())
+            .order_by(Project.created_at.desc())
         )
 
         return list((await self.session.execute(stmt)).mappings().all())
 
     async def get_projects_count(self, filters: dict[str, str] | None = None) -> int:
         """Общее количество объектов (с фильтром по категории, если указан)."""
-        stmt = select(func.count(models.Project.id))
+        stmt = select(func.count(Project.id))
         stmt = self.make_filters(filters=filters, stmt=stmt)
 
         return (await self.session.execute(stmt)).scalar() or 0
@@ -75,7 +75,7 @@ class ProjectRepository:
         if category_id is None:
             return None
 
-        stmt = select(models.Category.name).where(models.Category.id == category_id)
+        stmt = select(Category.name).where(Category.id == category_id)
         result = await self.session.execute(stmt)
         return result.scalar_one_or_none()
 
@@ -93,57 +93,55 @@ class ProjectRepository:
         """
         # Подзапрос для подсчёта комментариев
         comments_subq = (
-            select(
-                models.Comment.project_id, func.count(models.Comment.id).label("cnt")
-            )
-            .group_by(models.Comment.project_id)
+            select(Comment.project_id, func.count(Comment.id).label("cnt"))
+            .group_by(Comment.project_id)
             .subquery()
         )
 
         # --- ПОДЗАПРОС ДЛЯ НАВЫКОВ ---
         user_skills_subq = (
             select(
-                models.UserSkill.user_id,
-                func.array_agg(models.Skill.name).label("user_skills"),
+                UserSkill.user_id,
+                func.array_agg(Skill.name).label("user_skills"),
             )
-            .join(models.Skill, models.UserSkill.skill_id == models.Skill.id)
-            .group_by(models.UserSkill.user_id)
+            .join(Skill, UserSkill.skill_id == Skill.id)
+            .group_by(UserSkill.user_id)
             .subquery()
         )
         # --- ПОДЗАПРОС ДЛЯ НАВЫКОВ ---
         project_skills_subq = (
             select(
-                models.ProjectSkill.project_id,
-                func.array_agg(models.Skill.name).label("project_skills"),
+                ProjectSkill.project_id,
+                func.array_agg(Skill.name).label("project_skills"),
             )
-            .join(models.Skill, models.ProjectSkill.skill_id == models.Skill.id)
-            .group_by(models.ProjectSkill.project_id)
+            .join(Skill, ProjectSkill.skill_id == Skill.id)
+            .group_by(ProjectSkill.project_id)
             .subquery()
         )
         stmt = (
             select(
-                models.Project,
-                models.User,
-                models.Geo,
-                models.Stage,
-                models.Category,
+                Project,
+                User,
+                Geo,
+                Stage,
+                Category,
                 func.coalesce(comments_subq.c.cnt, 0).label("comments_count"),
                 func.coalesce(user_skills_subq.c.user_skills, []).label("user_skills"),
                 func.coalesce(project_skills_subq.c.project_skills, []).label(
                     "project_skills"
                 ),
             )
-            .join(models.User, models.Project.user_id == models.User.id)
-            .join(models.Geo, models.Project.geo_id == models.Geo.id)
-            .join(models.Stage, models.Project.stage_id == models.Stage.id)
-            .join(models.Category, models.Project.category_id == models.Category.id)
-            .outerjoin(comments_subq, models.Project.id == comments_subq.c.project_id)
-            .outerjoin(user_skills_subq, models.User.id == user_skills_subq.c.user_id)
+            .join(User, Project.user_id == User.id)
+            .join(Geo, Project.geo_id == Geo.id)
+            .join(Stage, Project.stage_id == Stage.id)
+            .join(Category, Project.category_id == Category.id)
+            .outerjoin(comments_subq, Project.id == comments_subq.c.project_id)
+            .outerjoin(user_skills_subq, User.id == user_skills_subq.c.user_id)
             .outerjoin(
                 project_skills_subq,
-                models.Project.id == project_skills_subq.c.project_id,
+                Project.id == project_skills_subq.c.project_id,
             )
-            .order_by(models.Project.created_at.desc())
+            .order_by(Project.created_at.desc())
             .offset(offset)
             .limit(limit)
         )
@@ -155,16 +153,16 @@ class ProjectRepository:
         project_ids = [row["project"].id for row in result_rows]
         team_stmt = (
             select(
-                models.ProjectTeam.project_id,
-                models.User,
+                ProjectTeam.project_id,
+                User,
             )
-            .join(models.User, models.ProjectTeam.user_id == models.User.id)
-            .where(models.ProjectTeam.project_id.in_(project_ids))
+            .join(User, ProjectTeam.user_id == User.id)
+            .where(ProjectTeam.project_id.in_(project_ids))
         )
         team_result = await self.session.execute(team_stmt)
 
         # Группируем пользователей по project_id
-        team_users_map: dict[int, list[models.User]] = {}
+        team_users_map: dict[int, list[User]] = {}
         for project_id, user in team_result:
             team_users_map.setdefault(project_id, []).append(user)
 
@@ -179,7 +177,7 @@ class ProjectRepository:
     async def get_project(
         self,
         *,
-        obj: models.Project,
+        obj: Project,
     ):  # -> RowMapping:
         """Возвращает список объектов с пагинацией.
 
@@ -188,39 +186,39 @@ class ProjectRepository:
         """
         # Подзапрос для подсчёта комментариев
         comments_count_subq = (
-            select(func.count(models.Comment.id))
-            .where(models.Comment.project_id == models.Project.id)
+            select(func.count(Comment.id))
+            .where(Comment.project_id == Project.id)
             .scalar_subquery()
         )
         user_skills_subq = (
-            select(func.array_agg(models.Skill.name))
-            .join(models.UserSkill, models.UserSkill.skill_id == models.Skill.id)
-            .where(models.UserSkill.user_id == models.Project.user_id)
+            select(func.array_agg(Skill.name))
+            .join(UserSkill, UserSkill.skill_id == Skill.id)
+            .where(UserSkill.user_id == Project.user_id)
             .scalar_subquery()
             .label("user_skills")
         )
         project_skills_subq = (
-            select(func.array_agg(models.Skill.name))
-            .join(models.ProjectSkill, models.ProjectSkill.skill_id == models.Skill.id)
-            .where(models.ProjectSkill.project_id == models.Project.id)
+            select(func.array_agg(Skill.name))
+            .join(ProjectSkill, ProjectSkill.skill_id == Skill.id)
+            .where(ProjectSkill.project_id == Project.id)
             .scalar_subquery()
             .label("project_skills")
         )
 
         stmt = (
             select(
-                models.Project,
-                models.User,
-                models.Geo,
-                models.Category,
+                Project,
+                User,
+                Geo,
+                Category,
                 func.coalesce(comments_count_subq, 0).label("comments_count"),
                 func.coalesce(user_skills_subq, []).label("user_skills"),
                 func.coalesce(project_skills_subq, []).label("project_skills"),
             )
-            .where(models.Project.id == obj.id)
-            .join(models.User, models.Project.user_id == models.User.id)
-            .join(models.Geo, models.Project.geo_id == models.Geo.id)
-            .join(models.Category, models.Project.category_id == models.Category.id)
+            .where(Project.id == obj.id)
+            .join(User, Project.user_id == User.id)
+            .join(Geo, Project.geo_id == Geo.id)
+            .join(Category, Project.category_id == Category.id)
         )
 
         row = (await self.session.execute(stmt)).mappings().one()
@@ -228,9 +226,9 @@ class ProjectRepository:
 
         # Отдельный запрос для команды
         team_stmt = (
-            select(models.User)
-            .join(models.ProjectTeam, models.ProjectTeam.user_id == models.User.id)
-            .where(models.ProjectTeam.project_id == project.id)
+            select(User)
+            .join(ProjectTeam, ProjectTeam.user_id == User.id)
+            .where(ProjectTeam.project_id == project.id)
         )
         team_result = await self.session.execute(team_stmt)
         team_users = team_result.scalars().all()
@@ -241,10 +239,8 @@ class ProjectRepository:
 
         return result_dict
 
-    async def get_project_by_slug(
-        self, project_slug: str
-    ) -> models.Project | NoResultFound:
-        stmt = select(models.Project).where(models.Project.slug == project_slug)
+    async def get_project_by_slug(self, project_slug: str) -> Project | NoResultFound:
+        stmt = select(Project).where(Project.slug == project_slug)
         return (await self.session.execute(stmt)).scalar_one()
 
     def make_filters(
@@ -252,7 +248,5 @@ class ProjectRepository:
     ) -> Select[Any]:
         if filters is not None:
             if filters.get("category_id") is not None:
-                stmt = stmt.where(
-                    models.Project.category_id == filters.get("category_id")
-                )
+                stmt = stmt.where(Project.category_id == filters.get("category_id"))
         return stmt
